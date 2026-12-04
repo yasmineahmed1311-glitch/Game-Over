@@ -1,0 +1,24 @@
+// File with team details and who did which part of the code
+SECTION:       S9-S10
+
+ZIP_FILE:      CS213_A2_Part1_S10_20250395_20250728_20251344_20251388.zip
+
+ID1:           20250395
+NAME1:         Ali Ahmed Sabry
+FILES1:        
+
+ID2:           20250728
+NAME2:         Yasmin Ahmed Mohamed
+FILES2:        
+
+ID3:           20251344
+NAME3:         Mohammed Magdy Abdelfattah
+FILES3:        
+
+ID4:           202501388
+NAME4:         Mariam Ashraf Abd elrazek
+FILES4:        
+
+GITHUB:        https://github.com/yasmineahmed1311-glitch/Game-Over
+VIDEO_DESIGN:  
+VIDEO_GUI:    
