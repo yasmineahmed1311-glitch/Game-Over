@@ -78,7 +78,18 @@ bool NumericalBoard::update_board(const Move<int>& move) {
     int y = move.get_y();
     int num = move.get_symbol();
 
+    bool is_odd_turn = (n_moves % 2 == 0); 
+    bool is_even_turn = !is_odd_turn;
+    
+    bool is_odd_number = (num % 2 != 0);
+    bool is_even_number = !is_odd_number;
+
+
     if (!is_cell_empty(x, y) || !is_number_valid(num)) {
+        return false;
+    }
+
+    if ((is_odd_turn && !is_odd_number) || (is_even_turn && !is_even_number)) {
         return false;
     }
 
@@ -120,39 +131,41 @@ vector<Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
 
 NumericalConsoleUI::NumericalConsoleUI() : ConsoleUI<int>(3) {};
 
-void NumericalConsoleUI::print_available_numbers(Board<int>& board, int symbol) const {
-    cout << "Available numbers for Player " << (symbol == 1 ? "1 (Odd)" : "2 (Even)") << ": ";
-    for (int num = 1; num <= 9; ++num) {
-        if (board.get_cell(num / 3, num % 3) == 0 && ((symbol == 1 && num % 2 != 0) || (symbol == 2 && num % 2 == 0))) {
-            cout << num << " ";
-        }
-    }
-    cout << endl;
-}
+
 
 array<shared_ptr<Player<int>>, 2> NumericalConsoleUI::setup_players() {
     string name1 = prompt_player_name("Player 1 (Odd)");
     PlayerType type1 = prompt_player_type("Player 1 (Odd)");
     string name2 = prompt_player_name("Player 2 (Even)");
     PlayerType type2 = prompt_player_type("Player 2 (Even)");
-    auto make_player = [](const string& name, int symbol, PlayerType type) {
-        if (type == PlayerType::HUMAN) {
-            return make_shared<Player<int>>(name, symbol, type);
-        } else {
-            return make_shared<Player<int>>(name, symbol, type);
-        }
-    };
+   auto make_player = [](const string& name, int symbol, PlayerType type) -> shared_ptr<Player<int>> {
+    if (type == PlayerType::HUMAN)
+        return make_shared<Player<int>>(name, symbol, type);
+    return make_shared<RandomPlayer<int>>(name, symbol); 
+};
     return {make_player(name1, 1, type1), make_player(name2, 2, type2)};
 }
 
-optional<Move<int>> NumericalConsoleUI::get_human_move(Player<int>& player) {
+optional<Move<int>>NumericalConsoleUI::get_human_move(const Player<int>& player) {
     int x, y, num;
-    NumericalBoard* numerical_board = dynamic_cast<NumericalBoard*>(player.get_board_ptr());
+    const NumericalBoard* numerical_board = dynamic_cast<const NumericalBoard*>(player.get_board_ptr());
     if (!numerical_board) {
         return nullopt;
     }
 
-    print_available_numbers(*numerical_board, player.get_symbol());
+    bool available_numbers[10] = {};
+    bool available_cells[3][3] = {};
+    for (const auto& move : numerical_board->get_valid_moves(player.get_symbol())) {
+        available_numbers[move.get_symbol()] = true;
+        available_cells[move.get_x()][move.get_y()] = true;
+    }
+    cout << "Available numbers for Player " << (player.get_symbol() == 1 ? "1 (Odd)" : "2 (Even)") << ": ";
+    for (int available_num = 1; available_num <= 9; ++available_num) {
+        if (available_numbers[available_num]) {
+            cout << available_num << " ";
+        }
+    }
+    cout << endl;
     cout << player.get_name() << "'s turn. Enter row (0-2), column (0-2), and number: ";
     while (!(cin >> x >> y >> num) || !numerical_board->in_bounds(x, y)
         || !numerical_board->is_cell_empty(x, y)
