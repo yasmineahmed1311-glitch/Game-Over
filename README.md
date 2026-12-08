@@ -6,7 +6,7 @@ Developed as part of the **CS213 Object-Oriented Programming** course at **Cairo
 
 **Supervised by:** Dr. Mohamed El-Ramly
 
-### 🛠️ Team Breakdown & Responsibilities
+### 🛠️ Team Breakdown & Responsibilities    
 
 | Student Name | GitHub Profile | Student ID | Core Contributions |
 | :--- | :--- | :--- | :--- |
