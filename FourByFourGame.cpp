@@ -156,12 +156,11 @@ vector<Move<char>> FourByFourBoard::get_valid_moves(char symbol) const {
 
 optional<Move<char>> FourByFourSmartAI::choose_move() {
     const Board<char>* board = this->get_board_ptr();
-    if (!board) return std::nullopt;
+    if (!board) return nullopt;
 
-    std::vector<Move<char>> moves = board->get_valid_moves(this->get_symbol());
-    if (moves.empty()) return std::nullopt;
+    vector<Move<char>> moves = board->get_valid_moves(this->get_symbol());
+    if (moves.empty()) return nullopt;
 
-    // Simple AI: just pick the first valid move
     return moves[0];
 }
 
@@ -171,19 +170,19 @@ array<shared_ptr<Player<char>>, 2> FourByFourConsoleUI::setup_players() {
     array<shared_ptr<Player<char>>, 2> players;
 
     for (int i = 0; i < 2; ++i) {
-        std::string label = (i == 0) ? "Player 1" : "Player 2";
-        std::string name = prompt_player_name(label);
+        string label = (i == 0) ? "Player 1" : "Player 2";
+        string name = prompt_player_name(label);
         PlayerType type = prompt_player_type(label);
         char symbol = (i == 0) ? 'X' : 'O';
 
         if (type == PlayerType::HUMAN) {
-            players[i] = std::make_shared<Player<char>>(name, symbol, type);
+            players[i] = make_shared<Player<char>>(name, symbol, type);
         }
         else if (type == PlayerType::RANDOM) {
-            players[i] = std::make_shared<RandomPlayer<char>>(name, symbol);
+            players[i] = make_shared<RandomPlayer<char>>(name, symbol);
         }
         else if (type == PlayerType::AI) {
-            players[i] = std::make_shared<FourByFourSmartAI>(name, symbol);
+            players[i] = make_shared<FourByFourSmartAI>(name, symbol);
         }
     }
 
@@ -195,7 +194,7 @@ optional<Move<char>> FourByFourConsoleUI::get_human_move(const Player<char>& pla
     std::cout << player.get_name() << " (" << player.get_symbol() << "), enter your move (from row and column, then to row and column): ";
     while (!(std::cin >> x1 >> y1 >> x2 >> y2) || !player.get_board_ptr()->in_bounds(x1, y1) || !player.get_board_ptr()->in_bounds(x2, y2)) {
         std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cin.ignore(numeric_limits<streamsize>::max(), '\n');
         std::cout << "Invalid input. Please enter two integers for row and column: ";
     }
     return Move<char>(x2, y2, player.get_symbol(), x1, y1);

@@ -31,10 +31,10 @@ class FourByFourBoard : public Board<char> {
 
 class FourByFourConsoleUI : public ConsoleUI<char> {
     public:
-        FourByFourConsoleUI() : ConsoleUI<char>(4) {};
+        FourByFourConsoleUI();
 
         array<shared_ptr<Player<char>>, 2> setup_players() override;
-        virtual optional<Move<char>> get_human_move(const Player<char>& player) override;
+        optional<Move<char>> get_human_move(const Player<char>& player) override;
 };
 
 class FourByFourSmartAI : public Player<char> {
