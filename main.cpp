@@ -1,6 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "FourByFourGame.h"
 #include "PyramidGame.h"
+#include "ObstaclesGame.h"
 
 void play_four_by_four() {
     auto ui = make_shared<FourByFourConsoleUI>();
@@ -22,6 +23,16 @@ void play_pyramid() {
     game.run();
 }
 
+void play_obstacles() {
+    auto ui = make_shared<ObstaclesConsoleUI>();
+    auto board = make_shared<ObstaclesBoard>();
+
+    auto players = ui->setup_players();
+
+    GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -29,6 +40,7 @@ int main() {
             << "==============================\n"
             << "1. Four-by-Four X-O (4x4)\n"
             << "2. Pyramid X-O (3x5)\n"
+            << "3. Obstacles X-O (6x6)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -47,6 +59,9 @@ int main() {
             break;
         case 2:
             play_pyramid();
+            break;
+        case 3:
+            play_obstacles();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
