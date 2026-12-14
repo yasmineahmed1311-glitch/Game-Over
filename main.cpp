@@ -1,6 +1,8 @@
 #include "BoardGame_Framework.h"
 #include "Memory_Game.h"
+#include "Diamond_Game.h"
 #include "Misere_Game.h"
+#include <limits>
 #include <iostream>
 
 void play_memory() {
@@ -21,6 +23,15 @@ void play_misere() {
     game.run();
 }
 
+void play_diamond() {
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -28,6 +39,7 @@ int main() {
             << "==============================\n"
             << "1. Memory X-O (3x3)\n"
             << "2. Misere X-O (3x3)\n"
+            << "3. Diamond X-O (5x5)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -46,6 +58,9 @@ int main() {
             break;
         case 2:
             play_misere();
+            break;
+        case 3:
+            play_diamond();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
