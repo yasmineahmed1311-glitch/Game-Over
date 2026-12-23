@@ -102,34 +102,51 @@ optional<Move<char>> PyramidSmartAI::choose_move() {
     const Board<char>* boardPtr = get_board_ptr();
     if (!boardPtr) return nullopt;
 
-    vector<Move<char>> valid_moves = boardPtr->get_valid_moves(this->get_symbol());
+    vector<Move<char>> valid_moves =
+        boardPtr->get_valid_moves(this->get_symbol());
+
     if (valid_moves.empty()) return nullopt;
 
-    for (const auto& move : valid_moves) {
-        unique_ptr<Board<char>> board_clone = boardPtr->clone();
-        if (board_clone && board_clone->update_board(move) && board_clone->is_win(*this)) {
-            return move;
-        }
-    }
     char symbol = (this->get_symbol() == 'X') ? 'O' : 'X';
     Player<char> opponent("Opponent", symbol, PlayerType::HUMAN);
-    vector<Move<char>> opponent_moves = boardPtr->get_valid_moves(symbol);
+
+    optional<Move<char>> safe_move;
 
     for (const auto& move : valid_moves) {
         unique_ptr<Board<char>> board_clone = boardPtr->clone();
-        if (board_clone && board_clone->update_board(move)) {
-            vector<Move<char>> opp_moves = board_clone->get_valid_moves(symbol);
-            for (const auto& opp_move : opp_moves) {
-                unique_ptr<Board<char>> opp_clone = board_clone->clone();
-                if (move.get_x() == opp_move.get_x() && move.get_y() == opp_move.get_y()) {
-                    return move; // Block opponent's winning move
-                }
+
+        if (!board_clone || !board_clone->update_board(move))
+            continue;
+
+        // Avoid winning
+        if (board_clone->is_win(*this))
+            continue;
+
+        if (!safe_move)
+            safe_move = move;
+
+        // Check if opponent can win next
+        vector<Move<char>> opp_moves =
+            board_clone->get_valid_moves(symbol);
+
+        for (const auto& opp_move : opp_moves) {
+            unique_ptr<Board<char>> opp_clone =
+                board_clone->clone();
+
+            if (opp_clone &&
+                opp_clone->update_board(opp_move) &&
+                opp_clone->is_win(opponent)) {
+
+                return move;
             }
         }
     }
+
+    if (safe_move)
+        return safe_move;
+
     return valid_moves[0];
 }
-
 PyramidConsoleUI::PyramidConsoleUI() : ConsoleUI<char>(2) {}
 
 array<shared_ptr<Player<char>>, 2> PyramidConsoleUI::setup_players() {
