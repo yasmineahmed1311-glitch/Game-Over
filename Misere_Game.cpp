@@ -1,7 +1,7 @@
 #include "Misere_Game.h"
 #include <iostream>
 #include <limits>
-
+#include <algorithm>
 // ==================== MisereBoard ====================
 
 MisereBoard::MisereBoard()
@@ -74,6 +74,59 @@ std::vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
     }
     return moves;
 }
+// ==================== MisereMinimaxPlayer ====================   // NEW
+
+MisereMinimaxPlayer::MisereMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char MisereMinimaxPlayer::opponent_symbol() const {
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+int MisereMinimaxPlayer::minimax(bgf::Board<char>& sim, int depth, bool is_maximizing) const {
+    bgf::Player<char> me("me", symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp("opp", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    // Terminal states: completing a line means losing
+    if (sim.is_lose(me))  return depth - 10;   // I completed a line: bad
+    if (sim.is_lose(opp)) return 10 - depth;   // opponent completed a line: good
+    if (sim.get_n_moves() == 9) return 0;      // board full: draw
+
+    int best = is_maximizing ? std::numeric_limits<int>::min()
+                             : std::numeric_limits<int>::max();
+    char turn = is_maximizing ? symbol : opponent_symbol();
+
+    for (const auto& m : sim.get_valid_moves(turn)) {
+        sim.update_board(m);
+        int score = minimax(sim, depth + 1, !is_maximizing);
+        sim.undo_move(m);
+        best = is_maximizing ? std::max(best, score) : std::min(best, score);
+    }
+    return best;
+}
+
+std::optional<bgf::Move<char>> MisereMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* real = get_board_ptr();
+    if (!real) return std::nullopt;
+
+    auto sim = real->clone();
+    if (!sim) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move;
+
+    for (const auto& m : sim->get_valid_moves(symbol)) {
+        sim->update_board(m);
+        int score = minimax(*sim, 1, false);
+        sim->undo_move(m);
+        if (score > best_score) {
+            best_score = score;
+            best_move = m;
+        }
+    }
+    return best_move;
+}
 
 // ==================== MisereConsoleUI ====================
 
@@ -90,7 +143,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MisereConsoleUI::setup_players
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+            return std::make_shared<MisereMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include <memory>
+#include <random>
 
 
 class DiamondBoard : public bgf::Board<char> {
@@ -23,6 +24,15 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class DiamondSmartPlayer : public bgf::Player<char> {
+private:
+    std::mt19937 rng{ std::random_device{}() };
+    char opponent_symbol() const;
+public:
+    DiamondSmartPlayer(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class DiamondConsoleUI : public bgf::ConsoleUI<char> {

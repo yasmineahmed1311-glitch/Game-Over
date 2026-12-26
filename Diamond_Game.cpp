@@ -93,6 +93,51 @@ std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+// ==================== DiamondSmartPlayer ====================   // NEW
+
+DiamondSmartPlayer::DiamondSmartPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char DiamondSmartPlayer::opponent_symbol() const {
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+std::optional<bgf::Move<char>> DiamondSmartPlayer::choose_move() {
+    const bgf::Board<char>* real = get_board_ptr();
+    if (!real) return std::nullopt;
+
+    auto sim = real->clone();
+    if (!sim) return std::nullopt;
+
+    auto moves = sim->get_valid_moves(symbol);
+    if (moves.empty()) return std::nullopt;
+
+    bgf::Player<char> me("me", symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp("opp", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    // 1. If I have a winning move, play it
+    for (const auto& m : moves) {
+        sim->update_board(m);
+        bool wins = sim->is_win(me);
+        sim->undo_move(m);
+        if (wins) return m;
+    }
+
+    // 2. If the opponent could win by playing in a cell, block that cell
+    for (const auto& m : moves) {
+        bgf::Move<char> theirs(m.get_x(), m.get_y(), opponent_symbol());
+        sim->update_board(theirs);
+        bool they_win = sim->is_win(opp);
+        sim->undo_move(theirs);
+        if (they_win) return m;
+    }
+
+    // 3. Otherwise pick a random valid move
+    std::uniform_int_distribution<int> dist(0, static_cast<int>(moves.size()) - 1);
+    return moves[dist(rng)];
+}
+
 // ==================== DiamondConsoleUI ====================
 
 DiamondConsoleUI::DiamondConsoleUI()
@@ -108,7 +153,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_player
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+            return std::make_shared<DiamondSmartPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

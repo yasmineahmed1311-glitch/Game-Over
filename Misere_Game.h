@@ -25,6 +25,15 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+class MisereMinimaxPlayer : public bgf::Player<char> {
+private:
+    char opponent_symbol() const;
+    int minimax(bgf::Board<char>& sim, int depth, bool is_maximizing) const;
+public:
+    MisereMinimaxPlayer(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 class MisereConsoleUI : public bgf::ConsoleUI<char> {
 public:
     MisereConsoleUI();
